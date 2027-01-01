@@ -1,5 +1,7 @@
 # Bharat Material Grid
 
+**[Soham Vartak](https://github.com/SohamVartak)**
+
 A catalog matching and review system for industrial procurement. Different suppliers can describe the same part in different ways. The application helps reviewers compare those records, inspect disagreements and decide whether they should share a material code.
 
 **[Browse source by feature](docs/SOURCE.md)** · [Dashboard](app/dashboard/page.tsx) · [Matching algorithm](lib/materialHarmonization.ts) · [API routes](app/api)
@@ -30,7 +32,7 @@ Use a compatible Node.js installation, npm and a test Supabase project provision
 
 1. Install dependencies with `npm ci`.
 2. Review [.env.example](.env.example) and the [browser client](lib/supabase.ts). In `.env.local`, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or the supported anon key fallback).
-3. Configure `SUPABASE_SERVICE_ROLE_KEY` for server routes that require it and `GEMINI_API_KEY` for Gemini features. Keep both server-side and out of version control.
+3. Configure `SUPABASE_SERVICE_ROLE_KEY` for server routes that require it and `GEMINI_API_KEY` for model-backed features. Keep both server-side and out of version control.
 4. Run `npm run dev` and open [localhost:3000](http://localhost:3000). Use a test account and synthetic catalog data.
 5. Run `npm run build` to check the production build.
 
