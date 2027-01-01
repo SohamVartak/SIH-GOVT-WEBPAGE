@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bharat Material Grid
 
-## Getting Started
+A catalog matching and review system for industrial procurement. Different suppliers can describe the same part in different ways. The application helps reviewers compare those records, inspect disagreements and decide whether they should share a material code.
 
-First, run the development server:
+**[Browse source by feature](docs/SOURCE.md)** · [Dashboard](app/dashboard/page.tsx) · [Matching algorithm](lib/materialHarmonization.ts) · [API routes](app/api)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Follow a material through the application
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Stage | User interface | Server implementation |
+| --- | --- | --- |
+| Import a datasheet | [Upload workflow](src/components/views/UploadWorkflowView.tsx) | [CSV analysis](app/api/analyze-csv/route.ts) · [Normalization](app/api/normalize-materials/route.ts) |
+| Compare candidates | [Match center](src/components/views/AIMatchCenterView.tsx) | [Material matching](app/api/match-materials/route.js) · [Semantic search](app/api/semantic-search/route.js) |
+| Review proposed matches | [Review queue](src/components/views/ReviewQueueView.tsx) | [Requests](app/api/standardization-requests/route.js) · [Decisions](app/api/standardization-action/route.js) |
+| Inspect standardized records | [Common master](src/components/views/CommonMasterView.tsx) | [Code assignment](app/api/assign-bmg/route.js) · [Active materials](app/api/materials/active/route.js) |
+| Trace changes | [Audit center](src/components/views/AuditCenterView.tsx) | [Audit log](app/api/audit-log/route.js) |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How the weighted comparison works
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The [harmonization helper](lib/materialHarmonization.ts) combines description similarity (45%), specification similarity (45%) and category agreement (10%), then rounds the result. For example, scores of 90, 80 and 100 yield 87 after rounding. This is a ranking score. It does not measure the probability that two parts are interchangeable.
 
-## Learn More
+The [embedding generation](app/api/generate-embeddings/route.js) and [semantic search](app/api/semantic-search/route.js) routes are separate places to inspect vector-based retrieval.
 
-To learn more about Next.js, take a look at the following resources:
+## Architecture
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The [Next.js dashboard](app/dashboard/page.tsx) mounts the [React application](src/App.tsx) inside its [state provider](src/context/AppContext.tsx). Start with [package.json](package.json) for the active development scripts. The repository also contains Vite and server entry files.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Local development
 
-## Deploy on Vercel
+Use a compatible Node.js installation, npm and a test Supabase project provisioned with the tables and functions expected by the routes. Installing dependencies alone does not create the database.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Install dependencies with `npm ci`.
+2. Review [.env.example](.env.example) and the [browser client](lib/supabase.ts). In `.env.local`, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or the supported anon key fallback).
+3. Configure `SUPABASE_SERVICE_ROLE_KEY` for server routes that require it and `GEMINI_API_KEY` for Gemini features. Keep both server-side and out of version control.
+4. Run `npm run dev` and open [localhost:3000](http://localhost:3000). Use a test account and synthetic catalog data.
+5. Run `npm run build` to check the production build.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Suggested walkthrough
+
+Compare two sample records for the same component with different wording, then change one critical specification. Inspect the differences in the review queue before approving any proposed code. Check the audit view for the resulting decision.
