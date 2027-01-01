@@ -1,10 +1,26 @@
 # Bharat Material Grid
 
-**[Soham Vartak](https://github.com/SohamVartak)**
+**[Soham Vartak](https://github.com/SohamVartak)** · [Project portfolio](https://github.com/SohamVartak/Lunar/blob/main/docs/PORTFOLIO.md)
+
+**TypeScript · Next.js · Supabase** · [Matching logic](lib/materialHarmonization.ts) · [Semantic search](app/api/semantic-search/route.js)
 
 A catalog matching and review system for industrial procurement. Different suppliers can describe the same part in different ways. The application helps reviewers compare those records, inspect disagreements and decide whether they should share a material code.
 
 **[Browse source by feature](docs/SOURCE.md)** · [Dashboard](app/dashboard/page.tsx) · [Matching algorithm](lib/materialHarmonization.ts) · [API routes](app/api)
+
+## Matching workflow
+
+Reviewers can use field scores and semantic similarity to investigate a proposed match. The diagram summarizes the two approaches.
+
+```mermaid
+flowchart TD
+  A["Supplier records"] --> B["Normalize fields"]
+  B --> C["Weighted comparison"]
+  B --> D["Semantic retrieval"]
+  C --> E["Review candidates"]
+  D --> E
+  E --> F["Approve or reject"]
+```
 
 ## Follow a material through the application
 
